@@ -12,22 +12,21 @@ log() {
 
 # Запуск приложения в фоне
 $APP_CMD 2>&1 | tee -a "$LOG_FILE" &
-# pid приложения
-APP_PID=$!
+
 # ждём чтобы сервер поднялся
 sleep 2
 
 while true; do
-    # Проверка доступности приложения – шлем запрос, ловим ответ 200
+    # Проверка доступности приложения – шлем запрос, ловим ответ
     if curl -s "$URL" | grep -q "Hello World" > /dev/null; then
         log "Application is running"
     else
         log "Application is down! Restarting..."
         # Убиваем старый процесс (если есть)
-        kill "$APP_PID" 2>/dev/null
+        pkill -f "/app/app/app.py"
+        sleep 1
         # Перезапуск приложения
         $APP_CMD 2>&1 | tee -a "$LOG_FILE" &
-        APP_PID=$!
         log "Application restarted"
     fi
     sleep "$INTERVAL"
